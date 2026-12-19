@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberMiner — Кликер и добыча токенов</title>
+    <style>
+        :root {
+            --bg-dark: #090a0f;
+            --card-bg: #121521;
+            --neon-cyan: #00f3ff;
+            --neon-purple: #bc13fe;
+            --text-main: #ffffff;
+            --text-muted: #8b9bb4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(188, 19, 254, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.12), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            max-width: 900px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .donate-btn {
+            background: linear-gradient(90deg, var(--neon-purple), #7a00ff);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .donate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(188, 19, 254, 0.7);
+        }
+
+        .ad-banner {
+            width: 100%;
+            max-width: 728px;
+            height: 90px;
+            margin: 15px auto;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(0, 243, 255, 0.3);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 10px;
+        }
+
+        main {
+            width: 100%;
+            max-width: 900px;
+            padding: 10px 20px 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .click-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .stats-box {
+            margin-bottom: 20px;
+        }
+
+        .balance-title {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .balance-amount {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+            margin: 5px 0;
+        }
+
+        .per-sec {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .miner-core {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #1a2238 0%, #0d111c 100%);
+            border: 3px solid var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.3), inset 0 0 25px rgba(0, 243, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.08s ease, box-shadow 0.1s ease;
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .miner-core:active {
+            transform: scale(0.93);
+            box-shadow: 0 0 45px rgba(0, 243, 255, 0.7), inset 0 0 35px rgba(188, 19, 254, 0.5);
+        }
+
+        .miner-icon {
+            font-size: 3.5rem;
+            margin-bottom: 5px;
+        }
+
+        .miner-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            letter-spacing: 1px;
+        }
+
+        .reward-ad-btn {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reward-ad-btn:hover:not(:disabled) {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+
+        .reward-ad-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .shop-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .upgrade-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+
+        .upgrade-item:hover {
+            border-color: rgba(188, 19, 254, 0.5);
+        }
+
+        .upgrade-info h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .upgrade-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .buy-btn {
+            background: #1e2436;
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            min-width: 95px;
+            transition: all 0.2s;
+        }
+
+        .buy-btn:hover:not(:disabled) {
+            background: var(--neon-cyan);
+            color: #000;
+        }
+
+        .buy-btn:disabled {
+            border-color: #333b52;
+            color: #556080;
+            cursor: not-allowed;
+        }
+
+        .floating-text {
+            position: fixed;
+            color: var(--neon-cyan);
+            font-weight: 800;
+            font-size: 1.2rem;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.8);
+            z-index: 100;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.2); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--neon-purple);
+            border-radius: 16px;
+            padding: 25px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(188, 19, 254, 0.3);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 10px;
+            color: var(--neon-cyan);
+        }
+
+        .modal-content p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .modal-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-link {
+            display: block;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.2s;
+        }
+
+        .modal-link:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.1);
+        }
+
+        .close-modal {
+            margin-top: 15px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">CYBERMINER // 2026</div>
+    <button class="donate-btn" onclick="openModal()">💎 Поддержать автора</button>
+</header>
+
+<div class="ad-banner" id="ad-top">
+    <strong>[РЕКЛАМНЫЙ БЛОК 728x90]</strong>
+    <span>Вставь сюда код рекламной сети (Яндекс РСЯ / партнерский баннер)</span>
+</div>
+
+<main>
+    <section class="panel click-zone">
+        <div class="stats-box">
+            <div class="balance-title">Твой баланс</div>
+            <div class="balance-amount" id="score">0</div>
+            <div class="per-sec">Автодобыча: <span id="cps">0</span> / сек | Клик: +<span id="cpc">1</span></div>
+        </div>
+
+        <div class="miner-core" id="click-btn">
+            <div class="miner-icon">⚡</div>
+            <div class="miner-label">МАЙНИТЬ</div>
+        </div>
+
+        <button class="reward-ad-btn" id="ad-boost-btn" onclick="triggerRewardAd()">
+            📺 Бонус x2 на 30 сек (Реклама)
+        </button>
+    </section>
+
+    <section class="panel">
+        <div class="shop-title">
+            <span>Улучшения фермы</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Автосохранение</span>
+        </div>
+        <div id="upgrades-list"></div>
+    </section>
+</main>
+
+<div class="ad-banner" id="ad-bottom">
+    <strong>[НИЖНИЙ РЕКЛАМНЫЙ БЛОК]</strong>
+    <span>Здесь можно разместить тизерную рекламу или реферальную ссылку</span>
+</div>
+
+<div class="modal" id="donate-modal">
+    <div class="modal-content">
+        <h3>Поддержать разработку</h3>
+        <p>Нравится игра? Выбери удобный способ поддержки проекта и получи статус VIP-майнера!</p>
+        <div class="modal-links">
+            <a href="#" class="modal-link" onclick="alert('Замени ссылку в коде на свою страницу Boosty или DonationAlerts'); return false;">🔥 Поддержать через Boosty / DonationAlerts</a>
+            <a href="#" class="modal-link" onclick="alert('Замени ссылку в коде на своего Telegram-бота'); return false;">⭐ Отправить Telegram Stars</a>
+        </div>
+        <button class="close-modal" onclick="closeModal()">Закрыть окно</button>
+    </div>
+</div>
+
+<script>
+    let gameState = JSON.parse(localStorage.getItem('cyberMinerSave')) || {
+        score: 0,
+        cpc: 1,
+        cps: 0,
+        upgrades: [
+            { id: 0, name: 'Разгон видеокарты', desc: '+1 к силе клика', cost: 15, power: 1, type: 'click', count: 0 },
+            { id: 1, name: 'Облачный скрипт', desc: '+2 монеты в секунду', cost: 50, power: 2, type: 'auto', count: 0 },
+            { id: 2, name: 'ASIC-майнер v2', desc: '+10 монет в секунду', cost: 250, power: 10, type: 'auto', count: 0 },
+            { id: 3, name: 'Квантовый сервер', desc: '+15 к клику и +50/сек', cost: 1200, power: 50, type: 'hybrid', count: 0 }
+        ]
+    };
+
+    let boostMultiplier = 1;
+    let boostTimeLeft = 0;
+
+    const scoreEl = document.getElementById('score');
+    const cpsEl = document.getElementById('cps');
+    const cpcEl = document.getElementById('cpc');
+    const upgradesListEl = document.getElementById('upgrades-list');
+    const clickBtn = document.getElementById('click-btn');
+    const boostBtn = document.getElementById('ad-boost-btn');
+
+    function saveGame() {
+        localStorage.setItem('cyberMinerSave', JSON.stringify(gameState));
+    }
+
+    function updateUI() {
+        scoreEl.textContent = Math.floor(gameState.score).toLocaleString('ru-RU');
+        cpsEl.textContent = (gameState.cps * boostMultiplier).toLocaleString('ru-RU');
+        cpcEl.textContent = (gameState.cpc * boostMultiplier).toLocaleString('ru-RU');
+        renderUpgrades();
+    }
+
+    function renderUpgrades() {
+        upgradesListEl.innerHTML = '';
+        gameState.upgrades.forEach((upg, index) => {
+            const item = document.createElement('div');
+            item.className = 'upgrade-item';
+            const canAfford = gameState.score >= upg.cost;
+
+            item.innerHTML = `
+                <div class="upgrade-info">
+                    <h4>${upg.name} [${upg.count}]</h4>
+                    <p>${upg.desc}</p>
+                </div>
+                <button class="buy-btn" ${canAfford ? '' : 'disabled'} onclick="buyUpgrade(${index})">
+                    ${upg.cost.toLocaleString('ru-RU')} ⚡
+                </button>
+            `;
+            upgradesListEl.appendChild(item);
+        });
+    }
+
+    function buyUpgrade(index) {
+        const upg = gameState.upgrades[index];
+        if (gameState.score >= upg.cost) {
+            gameState.score -= upg.cost;
+            upg.count++;
+            upg.cost = Math.round(upg.cost * 1.45);
+
+            if (upg.type === 'click') gameState.cpc += upg.power;
+            if (upg.type === 'auto') gameState.cps += upg.power;
+            if (upg.type === 'hybrid') {
+                gameState.cpc += 15;
+                gameState.cps += upg.power;
+            }
+
+            saveGame();
+            updateUI();
+        }
+    }
+
+    clickBtn.addEventListener('click', (e) => {
+        const gain = gameState.cpc * boostMultiplier;
+        gameState.score += gain;
+        spawnFloatingText(e.clientX, e.clientY, `+${gain}`);
+        saveGame();
+        updateUI();
+    });
+
+    function spawnFloatingText(x, y, text) {
+        const el = document.createElement('div');
+        el.className = 'floating-text';
+        el.textContent = text;
+        el.style.left = `${x - 15}px`;
+        el.style.top = `${y - 20}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 800);
+    }
+
+    function triggerRewardAd() {
+        if (boostTimeLeft > 0) return;
+
+        alert('Здесь запускается рекламный ролик или переход по партнерской ссылке. После закрытия активируется x2 бонус!');
+
+        boostMultiplier = 2;
+        boostTimeLeft = 30;
+        boostBtn.disabled = true;
+        updateUI();
+    }
+
+    setInterval(() => {
+        if (gameState.cps > 0) {
+            gameState.score += gameState.cps * boostMultiplier;
+            saveGame();
+        }
+
+        if (boostTimeLeft > 0) {
+            boostTimeLeft--;
+            boostBtn.textContent = `🔥 Буст x2 активен: ${boostTimeLeft} сек`;
+            if (boostTimeLeft === 0) {
+                boostMultiplier = 1;
+                boostBtn.disabled = false;
+                boostBtn.textContent = '📺 Бонус x2 на 30 сек (Реклама)';
+            }
+        }
+        updateUI();
+    }, 1000);
+
+    function openModal() {
+        document.getElementById('donate-modal').style.display = 'flex';
+    }
+    function closeModal() {
+        document.getElementById('donate-modal').style.display = 'none';
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>
